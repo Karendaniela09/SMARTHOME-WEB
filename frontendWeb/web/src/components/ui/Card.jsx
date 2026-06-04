@@ -1,7 +1,7 @@
 export const Card = ({ children, className = '', noPadding = false }) => {
   return (
     <div
-      className={`bg-white dark:bg-[#1a1a1a] border border-[#e5e5e5] dark:border-[#333333] ${
+      className={`bg-white/95 dark:bg-[#111111] border border-[#e5e5e5] dark:border-[#232323] shadow-lg shadow-slate-200/40 dark:shadow-black/20 rounded-[28px] ${
         !noPadding ? 'p-6' : ''
       } ${className}`}
     >

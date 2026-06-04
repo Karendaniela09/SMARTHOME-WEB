@@ -94,7 +94,7 @@ export const Input = ({
   return (
     <div className="w-full">
       {label && (
-        <label className="block text-[#1a1a1a] dark:text-[#e5e5e5] mb-2">
+        <label className="block text-slate-700 dark:text-slate-200 mb-2">
           {label} {required && <span className="text-[#dc2626]">*</span>}
         </label>
       )}
@@ -112,7 +112,7 @@ export const Input = ({
           onBlur={handleBlur}
           aria-invalid={!!displayedError}
           aria-describedby={displayedError && errorId}
-          className={`w-full px-3 py-2 bg-white dark:bg-[#1a1a1a] border border-[#e5e5e5] dark:border-[#333333] text-[#1a1a1a] dark:text-[#e5e5e5] placeholder:text-[#666666] dark:placeholder:text-[#a3a3a3] focus:outline-none focus:border-[#1866C1] disabled:opacity-50 disabled:cursor-not-allowed ${className}`}
+          className={`w-full px-4 py-3 bg-white/95 dark:bg-[#111111] border border-[#e5e5e5] dark:border-[#333333] text-[#1a1a1a] dark:text-[#e5e5e5] placeholder:text-[#8b98aa] dark:placeholder:text-[#7b8693] shadow-sm shadow-slate-900/5 dark:shadow-black/20 focus:outline-none focus:border-[#1866C1] focus:ring-2 focus:ring-[#1866C1]/20 disabled:opacity-50 disabled:cursor-not-allowed ${className}`}
         />
         {isPassword && (
           <button

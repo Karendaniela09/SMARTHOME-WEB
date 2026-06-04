@@ -133,8 +133,13 @@
   }
 
   body {
-    @apply bg-background text-foreground;
+    @apply antialiased bg-background text-foreground;
     font-family: var(--font-family);
+    min-height: 100vh;
+    background-image: radial-gradient(circle at top left, rgba(24, 102, 193, 0.14), transparent 24%), radial-gradient(circle at bottom right, rgba(135, 206, 235, 0.1), transparent 20%);
+    background-attachment: fixed;
+    background-repeat: no-repeat;
+    color-scheme: light;
   }
 
   /**

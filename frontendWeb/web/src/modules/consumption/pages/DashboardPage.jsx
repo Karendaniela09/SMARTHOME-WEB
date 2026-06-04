@@ -39,9 +39,9 @@ export const DashboardPage = () => {
     },
     {
       title: 'Costo estimado',
-      value: '€51.30',
+      value: 'COP51.30',
       unit: 'este mes',
-      change: '-€4.20',
+      change: '-COP4.20',
       trend: 'down',
     },
   ];
@@ -61,78 +61,120 @@ export const DashboardPage = () => {
 
   const recommendations = [
     'Apaga el aire acondicionado cuando no haya nadie en casa',
-    'Usa la lavadora en horario valle (00:00 - 08:00) para ahorrar €2.50',
+    'Usa la lavadora en horario valle (00:00 - 08:00) para ahorrar COP2.50',
     'El calentador de agua está consumiendo más de lo normal, verifica su configuración',
   ];
 
   return (
     <div className="p-6 space-y-6">
       <div>
-        <h1>{t('dashboard.title')}</h1>
-        <p className="text-[#666666] dark:text-[#a3a3a3] mt-1">Monitoreo en tiempo real de tu consumo energético</p>
+        <h1 className="text-2xl font-bold text-[#1a1a1a] dark:text-white">{t('dashboard.title')}</h1>
+        <p className="text-[#666666] dark:text-[#a3a3a3] mt-1 text-sm">Monitoreo en tiempo real de tu consumo energético</p>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
         {stats.map((stat, index) => (
-          <Card key={index}>
-            <CardContent>
+          <Card key={index} className="rounded-2xl border border-gray-100/80 dark:border-gray-800/60 shadow-[0_4px_12px_rgba(0,0,0,0.01)] bg-white dark:bg-[#151824]">
+            <CardContent className="p-5">
               <div className="flex items-start justify-between mb-2">
-                <p className="text-sm text-[#666666] dark:text-[#a3a3a3]">{stat.title}</p>
-                <Badge variant={stat.trend === 'down' ? 'success' : 'info'}>
+                <p className="text-xs font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-wider">{stat.title}</p>
+                <Badge variant={stat.trend === 'down' ? 'success' : 'info'} className="rounded-lg font-bold px-2 py-0.5 text-xs">
                   {stat.trend === 'down' ? '↓' : '↑'} {stat.change}
                 </Badge>
               </div>
-              <p className="text-3xl font-medium text-[#1a1a1a] dark:text-white mb-1">{stat.value}</p>
-              <p className="text-sm text-[#666666] dark:text-[#a3a3a3]">{stat.unit}</p>
+              <p className="text-3xl font-bold text-[#1a1a1a] dark:text-white mb-1 tracking-tight">{stat.value}</p>
+              <p className="text-xs font-medium text-[#666666] dark:text-[#a3a3a3]">{stat.unit}</p>
             </CardContent>
           </Card>
         ))}
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <Card className="lg:col-span-2">
-          <CardHeader>
-            <CardTitle>{t('dashboard.realTime')}</CardTitle>
+        <Card className="lg:col-span-2 rounded-2xl border border-gray-100/80 dark:border-gray-800/60 shadow-[0_4px_12px_rgba(0,0,0,0.01)] bg-white dark:bg-[#151824]">
+          <CardHeader className="px-5 pt-5 pb-0">
+            <CardTitle className="text-base font-bold text-[#1a1a1a] dark:text-white">{t('dashboard.realTime')}</CardTitle>
           </CardHeader>
-          <CardContent>
+          <CardContent className="p-5">
             <div className="mb-6">
-              <div className="flex items-baseline gap-2 mb-2">
-                <span className="text-5xl font-medium text-[#1866C1]">{currentConsumption}</span>
-                <span className="text-2xl text-[#666666] dark:text-[#a3a3a3]">{t('units.kwh')}</span>
+              <div className="flex items-baseline gap-2 mb-1">
+                <span className="text-5xl font-bold text-[#1866C1] tracking-tight">{currentConsumption}</span>
+                <span className="text-xl font-semibold text-[#666666] dark:text-[#a3a3a3]">{t('units.kwh')}</span>
               </div>
-              <p className="text-sm text-[#666666] dark:text-[#a3a3a3]">Consumo actual</p>
+              <p className="text-xs font-medium text-[#666666] dark:text-[#a3a3a3]">Consumo actual</p>
             </div>
 
-            <div className="h-64 bg-[#f5f5f5] dark:bg-[#262626] border border-[#e5e5e5] dark:border-[#333333] flex items-center justify-center">
-              <p className="text-[#666666] dark:text-[#a3a3a3]">Gráfico de consumo en tiempo real</p>
+            {/* GRÁFICO ADAPTADO EXACTAMENTE A TU IMAGEN DE REFERENCIA */}
+            <div className="h-64 flex flex-col justify-between relative overflow-hidden">
+              <div className="w-full h-48 relative">
+                
+                {/* Líneas de cuadrícula horizontales de fondo */}
+                <div className="absolute inset-0 flex flex-col justify-between pointer-events-none opacity-40">
+                  <div className="border-b border-gray-100 dark:border-gray-800 w-full"></div>
+                  <div className="border-b border-gray-100 dark:border-gray-800 w-full"></div>
+                  <div className="border-b border-gray-100 dark:border-gray-800 w-full"></div>
+                  <div className="border-b border-gray-100 dark:border-gray-800 w-full"></div>
+                </div>
+                
+                {/* Área del gráfico */}
+                <div className="w-full h-full absolute inset-0 z-10">
+                  <svg viewBox="0 0 500 150" className="w-full h-full overflow-visible" preserveAspectRatio="none">
+                    {/* Curva suave y limpia */}
+                    <path
+                      d="M 0 140 Q 70 110, 130 130 T 250 80 T 380 120 T 500 90"
+                      fill="none"
+                      stroke="#1866C1"
+                      strokeWidth="2.5"
+                      strokeLinecap="round"
+                    />
+                  </svg>
+                </div>
+
+              </div>
+
+              {/* Eje X con las horas tal como figuran en tu captura */}
+              <div className="flex justify-between items-center text-[11px] font-medium text-gray-400 dark:text-gray-500 pt-3 border-t border-gray-100 dark:border-gray-800/80 px-1">
+                <span>0:00</span>
+                <span>4:00</span>
+                <span>8:00</span>
+                <span>12:00</span>
+                <span>16:00</span>
+                <span>20:00</span>
+              </div>
             </div>
           </CardContent>
         </Card>
 
         <div className="space-y-4">
-          <Card>
-            <CardHeader>
-              <CardTitle>{t('dashboard.alerts')}</CardTitle>
+          <Card className="rounded-2xl border border-gray-100/80 dark:border-gray-800/60 shadow-[0_4px_12px_rgba(0,0,0,0.01)] bg-white dark:bg-[#151824]">
+            <CardHeader className="px-5 pt-5 pb-2">
+              <CardTitle className="text-base font-bold text-[#1a1a1a] dark:text-white">{t('dashboard.alerts')}</CardTitle>
             </CardHeader>
-            <CardContent className="space-y-3">
+            <CardContent className="px-5 pb-5 pt-0 space-y-3">
               {alerts.map((alert, index) => (
-                <div key={index} className={`p-3 border-l-2 ${alert.type === 'warning' ? 'bg-[#fef3c7] border-[#f59e0b] dark:bg-[#78350f]' : 'bg-[#dbeafe] border-[#1866C1] dark:bg-[#1e3a8a]'}`}>
-                  <p className="text-sm text-[#1a1a1a] dark:text-white mb-1">{alert.message}</p>
-                  <p className="text-xs text-[#666666] dark:text-[#a3a3a3]">{alert.time}</p>
+                <div 
+                  key={index} 
+                  className={`p-4 rounded-xl transition-all border ${
+                    alert.type === 'warning' 
+                      ? 'bg-[#fef3c7] border-[#fde68a]/60 dark:bg-[#78350f]/30 dark:border-[#78350f]/50' 
+                      : 'bg-[#dbeafe] border-[#bfdbfe]/60 dark:bg-[#1e3a8a]/30 dark:border-[#1e3a8a]/50'
+                  }`}
+                >
+                  <p className="text-xs font-semibold text-[#1a1a1a] dark:text-white leading-normal mb-1">{alert.message}</p>
+                  <p className="text-[11px] font-medium text-[#666666] dark:text-gray-400">{alert.time}</p>
                 </div>
               ))}
             </CardContent>
           </Card>
 
-          <Card>
-            <CardHeader>
-              <CardTitle>{t('dashboard.recommendations')}</CardTitle>
+          <Card className="rounded-2xl border border-gray-100/80 dark:border-gray-800/60 shadow-[0_4px_12px_rgba(0,0,0,0.01)] bg-white dark:bg-[#151824]">
+            <CardHeader className="px-5 pt-5 pb-2">
+              <CardTitle className="text-base font-bold text-[#1a1a1a] dark:text-white">{t('dashboard.recommendations')}</CardTitle>
             </CardHeader>
-            <CardContent className="space-y-2">
+            <CardContent className="px-5 pb-5 pt-0 space-y-3">
               {recommendations.map((rec, index) => (
-                <div key={index} className="flex gap-2">
-                  <span className="text-[#1866C1] text-sm">•</span>
-                  <p className="text-sm text-[#1a1a1a] dark:text-[#e5e5e5]">{rec}</p>
+                <div key={index} className="flex gap-2.5 items-start">
+                  <span className="text-[#1866C1] text-sm leading-none mt-0.5">•</span>
+                  <p className="text-xs font-medium text-[#1a1a1a] dark:text-[#e5e5e5] leading-normal">{rec}</p>
                 </div>
               ))}
             </CardContent>

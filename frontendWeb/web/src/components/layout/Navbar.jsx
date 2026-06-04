@@ -18,17 +18,17 @@ export const Navbar = () => {
   };
 
   return (
-    <nav className="bg-white dark:bg-[#1a1a1a] border-b border-[#e5e5e5] dark:border-[#333333] px-6 py-3">
+    <nav className="bg-white/95 dark:bg-[#090b12] border-b border-[#e5e5e5] dark:border-[#111827] px-6 py-3 backdrop-blur-xl shadow-sm">
       <div className="flex items-center justify-end gap-4">
-        <div className="flex items-center gap-1">
+        <div className="flex items-center gap-2">
           {languages.map((lang) => (
             <button
               key={lang.code}
               onClick={() => handleLanguageChange(lang.code)}
-              className={`px-3 py-1.5 text-sm transition-colors ${
+              className={`px-3 py-1.5 text-sm rounded-full transition-all duration-200 ${
                 i18n.language === lang.code
-                  ? 'bg-[#1866C1] text-white'
-                  : 'text-[#666666] dark:text-[#a3a3a3] hover:bg-[#f5f5f5] dark:hover:bg-[#262626]'
+                  ? 'bg-[#1866C1] text-white shadow-sm shadow-[#1866C1]/20'
+                  : 'text-[#6b7280] dark:text-[#9ca3af] hover:bg-[#f5f5f5] dark:hover:bg-[#262626]'
               }`}
             >
               {lang.label}

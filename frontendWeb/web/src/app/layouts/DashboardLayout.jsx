@@ -10,7 +10,7 @@ export const DashboardLayout = () => {
       <div className="flex-1 flex flex-col overflow-hidden">
         <OfflineBanner />
         <Navbar />
-        <main className="flex-1 overflow-y-auto bg-[#f5f5f5] dark:bg-[#0f0f0f]">
+        <main className="flex-1 overflow-y-auto bg-[radial-gradient(circle_at_top_right,_rgba(24,102,193,0.08),_transparent_30%),radial-gradient(circle_at_bottom_left,_rgba(135,206,235,0.08),_transparent_22%)] dark:bg-[#07080f] p-6">
           <Outlet />
         </main>
       </div>
