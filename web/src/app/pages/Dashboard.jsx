@@ -1,139 +1,119 @@
-import React, { useState, useEffect } from 'react';
-import { useTranslation } from 'react-i18next';
+import React, { useState } from 'react';
 
-export const Dashboard = () => {
-  const { t } = useTranslation();
-  const [currentConsumption, setCurrentConsumption] = useState(2.4);
-  const [todayTotal, setTodayTotal] = useState(15.8);
-  const [monthlyTotal, setMonthlyTotal] = useState(342.5);
-  const [activeDevices, setActiveDevices] = useState(8);
-  const [consumptionData, setConsumptionData] = useState([]);
+const Energy = () => {
+  // 1. ESTADO INTERACTIVO: Controla qué filtro de tiempo está activo
+  const [timeFilter, setTimeFilter] = useState('24h');
 
-  useEffect(() => {
-    const initialData = [];
-    for (let i = 0; i < 24; i++) {
-      initialData.push({
-        time: `${i}:00`,
-        value: Math.random() * 3 + 0.5,
-      });
-    }
-    setConsumptionData(initialData);
-
-    const interval = setInterval(() => {
-      setCurrentConsumption((prev) => Math.max(0.5, prev + (Math.random() - 0.5) * 0.5));
-    }, 2000);
-
-    return () => clearInterval(interval);
-  }, []);
-
-  const recommendations = [
-    { id: 1, text: 'Apaga el aire acondicionado en zonas no utilizadas', savings: '15%' },
-    { id: 2, text: 'Cambia a tarifa nocturna para electrodomésticos', savings: '12%' },
-    { id: 3, text: 'Reduce temperatura del calentador de agua', savings: '8%' },
-  ];
-
-  const alerts = [
-    { id: 1, type: 'warning', message: 'Consumo alto en zona "Sala de estar"', time: 'Hace 5 min' },
-    { id: 2, type: 'info', message: 'Tarifa valle activa hasta las 08:00', time: 'Hace 15 min' },
-  ];
+  // 2. DATOS DINÁMICOS: Cambian automáticamente según el botón presionado (24h, 7d, 30d)
+  const roomData = {
+    '24h': [
+      { name: 'Sala de Estar', devices: '5 dispositivos', consumption: '12.4 kWh', percentage: '45% del total', color: 'bg-blue-600' },
+      { name: 'Cocina', devices: '3 dispositivos', consumption: '8.2 kWh', percentage: '30% del total', color: 'bg-emerald-500' },
+      { name: 'Dormitorio Principal', devices: '2 dispositivos', consumption: '4.1 kWh', percentage: '15% del total', color: 'bg-orange-500' }
+    ],
+    '7d': [
+      { name: 'Sala de Estar', devices: '5 dispositivos', consumption: '85.3 kWh', percentage: '42% del total', color: 'bg-blue-600' },
+      { name: 'Cocina', devices: '3 dispositivos', consumption: '62.1 kWh', percentage: '31% del total', color: 'bg-emerald-500' },
+      { name: 'Dormitorio Principal', devices: '2 dispositivos', consumption: '34.6 kWh', percentage: '17% del total', color: 'bg-orange-500' }
+    ],
+    '30d': [
+      { name: 'Sala de Estar', devices: '5 dispositivos', consumption: '364.2 kWh', percentage: '44% del total', color: 'bg-blue-600' },
+      { name: 'Cocina', devices: '3 dispositivos', consumption: '248.0 kWh', percentage: '30% del total', color: 'bg-emerald-500' },
+      { name: 'Dormitorio Principal', devices: '2 dispositivos', consumption: '132.5 kWh', percentage: '16% del total', color: 'bg-orange-500' }
+    ]
+  };
 
   return (
-    <div className="p-8">
-      <div className="mb-8">
-        <h1 className="font-bold text-gray-900 dark:text-white">{t('dashboard.title')}</h1>
-        <p className="text-gray-600 dark:text-gray-400 mt-1">Monitoreo en tiempo real de tu consumo energético</p>
-      </div>
+    // mt-0 y pt-2 eliminan márgenes fantasmas superiores para que todo suba bien
+    <div className="w-full min-h-screen bg-[#f4f5f9] dark:bg-[#0f111a] p-4 sm:p-6 font-sans antialiased mt-0 pt-2">
+      <div className="max-w-7xl mx-auto space-y-6">
+        
+        {/* ================= HEADER SUPERIOR BIEN ALINEADO ================= */}
+        <div className="flex flex-row justify-between items-center w-full bg-white dark:bg-[#151824] p-4 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-800/40">
+          
+          {/* Título a la izquierda */}
+          <div>
+            <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-[#1e1e2f] dark:text-white m-0">
+              Panel de Control
+            </h1>
+          </div>
+          
+          {/* Selector 24h-7d-30d a la derecha e interactivo */}
+          <div className="flex bg-gray-100 dark:bg-gray-800 p-1 rounded-xl border border-gray-200/50 dark:border-gray-700/30 shadow-inner">
+            {['24h', '7d', '30d'].map((filter) => (
+              <button
+                key={filter}
+                onClick={() => setTimeFilter(filter)} // Cambia los datos en tiempo real al hacer clic
+                className={`px-3 sm:px-4 py-1.5 text-xs font-bold rounded-lg transition-all duration-150 ${
+                  timeFilter === filter
+                    ? 'bg-white dark:bg-[#1f2335] text-gray-900 dark:text-white shadow-sm scale-105'
+                    : 'text-gray-400 dark:text-gray-500 hover:text-gray-700 dark:hover:text-gray-300'
+                }`}
+              >
+                {filter}
+              </button>
+            ))}
+          </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-        <div className="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-          <div className="flex items-center justify-between mb-4">
-            <h3 className="text-sm font-medium text-gray-600 dark:text-gray-400">{t('dashboard.realTime')}</h3>
-            <span className="text-2xl"></span>
-          </div>
-          <p className="font-bold text-gray-900 dark:text-white">{currentConsumption.toFixed(2)} {t('units.kw')}</p>
-          <div className="mt-2 flex items-center gap-2">
-            <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
-            <span className="text-xs text-green-600 dark:text-green-400">En vivo</span>
-          </div>
         </div>
 
-        <div className="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-          <div className="flex items-center justify-between mb-4">
-            <h3 className="text-sm font-medium text-gray-600 dark:text-gray-400">{t('dashboard.todayConsumption')}</h3>
-            <span className="text-2xl"></span>
+        {/* ================= DESGLOSE POR HABITACIÓN (ABAJO DE LA CABECERA) ================= */}
+        <div className="bg-white dark:bg-[#151824] p-5 sm:p-6 rounded-3xl border border-gray-100 dark:border-gray-800/50 shadow-sm space-y-4">
+          <div>
+            <h3 className="text-base font-bold text-[#1e1e2f] dark:text-white">
+              Desglose por Habitación
+            </h3>
+            <p className="text-xs text-gray-400 dark:text-gray-500 mt-0.5">
+              Detalle comparativo de uso energético por ambiente
+            </p>
           </div>
-          <p className="font-bold text-gray-900 dark:text-white">{todayTotal.toFixed(1)} {t('units.kwh')}</p>
-          <p className="text-xs text-gray-500 dark:text-gray-400 mt-2">{t('units.currency')} {(todayTotal * 0.15).toFixed(2)} estimado</p>
-        </div>
 
-        <div className="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-          <div className="flex items-center justify-between mb-4">
-            <h3 className="text-sm font-medium text-gray-600 dark:text-gray-400">{t('dashboard.monthlyConsumption')}</h3>
-            <span className="text-2xl"></span>
-          </div>
-          <p className="font-bold text-gray-900 dark:text-white">{monthlyTotal.toFixed(0)} {t('units.kwh')}</p>
-          <p className="text-xs text-green-600 dark:text-green-400 mt-2">↓ 8% vs mes anterior</p>
-        </div>
+          {/* Renderizado dinámico según el filtro de tiempo activo */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 pt-2">
+            {roomData[timeFilter].map((room, index) => (
+              <div key={index} className="space-y-2.5">
+                
+                {/* Info de la Habitación */}
+                <div className="flex justify-between items-start">
+                  <div className="flex items-center gap-2">
+                    <span className={`w-2.5 h-2.5 rounded-full ${room.color}`}></span>
+                    <div>
+                      <h4 className="text-xs sm:text-sm font-bold text-gray-800 dark:text-gray-200">
+                        {room.name}
+                      </h4>
+                      <span className="text-[10px] text-gray-400 block mt-0.5">
+                        {room.devices}
+                      </span>
+                    </div>
+                  </div>
+                  <span className="text-xs sm:text-sm font-black text-gray-900 dark:text-white">
+                    {room.consumption}
+                  </span>
+                </div>
 
-        <div className="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-          <div className="flex items-center justify-between mb-4">
-            <h3 className="text-sm font-medium text-gray-600 dark:text-gray-400">{t('dashboard.activeDevices')}</h3>
-            <span className="text-2xl"></span>
-          </div>
-          <p className="font-bold text-gray-900 dark:text-white">{activeDevices}</p>
-          <p className="text-xs text-gray-500 dark:text-gray-400 mt-2">de 12 dispositivos</p>
-        </div>
-      </div>
+                {/* Barra de Progreso */}
+                <div className="w-full bg-gray-100 dark:bg-gray-800 h-2 rounded-full overflow-hidden">
+                  <div 
+                    className={`${room.color} h-full rounded-full transition-all duration-300`} 
+                    style={{ width: room.percentage.split('%')[0] + '%' }}
+                  ></div>
+                </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div className="lg:col-span-2 bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-          <h2 className="font-bold text-gray-900 dark:text-white mb-6">Consumo de las últimas 24 horas</h2>
-          <div className="h-64 flex items-end gap-1">
-            {consumptionData.map((data, index) => (
-              <div key={index} className="flex-1 flex flex-col items-center gap-1">
-                <div className="w-full bg-indigo-500 dark:bg-indigo-400 rounded-t transition-all duration-500" style={{ height: `${(data.value / 4) * 100}%` }}></div>
-                {index % 4 === 0 && <span className="text-xs text-gray-500 dark:text-gray-400">{data.time}</span>}
+                {/* Porcentaje */}
+                <div className="text-right">
+                  <span className="text-[10px] font-semibold text-gray-400">
+                    {room.percentage}
+                  </span>
+                </div>
+
               </div>
             ))}
           </div>
         </div>
 
-        <div className="space-y-6">
-          <div className="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-            <h2 className="font-bold text-gray-900 dark:text-white mb-4">{t('dashboard.recommendations')}</h2>
-            <div className="space-y-3">
-              {recommendations.map((rec) => (
-                <div key={rec.id} className="p-3 bg-green-50 dark:bg-green-900/20 rounded-lg border border-green-200 dark:border-green-800">
-                  <div className="flex items-start gap-2">
-                    <span className="text-green-600 dark:text-green-400"></span>
-                    <div className="flex-1">
-                      <p className="text-sm text-gray-900 dark:text-white">{rec.text}</p>
-                      <p className="text-xs text-green-600 dark:text-green-400 mt-1">Ahorro potencial: {rec.savings}</p>
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          <div className="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-            <h2 className="font-bold text-gray-900 dark:text-white mb-4">{t('dashboard.alerts')}</h2>
-            <div className="space-y-3">
-              {alerts.map((alert) => (
-                <div key={alert.id} className={`p-3 rounded-lg border ${alert.type === 'warning' ? 'bg-yellow-50 dark:bg-yellow-900/20 border-yellow-200 dark:border-yellow-800' : 'bg-blue-50 dark:bg-blue-900/20 border-blue-200 dark:border-blue-800'}`}>
-                  <div className="flex items-start gap-2">
-                    <span>{alert.type === 'warning' ? '' : 'ℹ'}</span>
-                    <div className="flex-1">
-                      <p className="text-sm text-gray-900 dark:text-white">{alert.message}</p>
-                      <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">{alert.time}</p>
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
       </div>
     </div>
   );
 };
+
+export default Energy;
