@@ -4,18 +4,25 @@ import { useAuth } from '../../../app/contexts/AuthContext.jsx';
 import { Button } from '../../../components/ui/Button.jsx';
 import { Input } from '../../../components/ui/Input.jsx';
 
+// Move regex patterns outside the component to keep the render function clean
+const NAME_REGEX = /^[A-Za-zÀ-ÿ\s]+$/;
+
 const AuthLogo = () => (
-  <div className="grid h-14 w-14 place-items-center rounded-3xl bg-[#eff6ff] text-[#1866C1] shadow-sm shadow-[#1866C1]/10 dark:bg-[#111827] dark:text-[#bfdbfe]">
+  <div className="grid h-14 w-14 place-items-center rounded-3xl bg-[#eff6ff] text-[#1866C1] shadow-sm">
     <svg viewBox="0 0 64 64" className="h-8 w-8" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <path d="M8 24L32 8L56 24V52C56 54.2091 54.2091 56 52 56H12C9.79086 56 8 54.2091 8 52V24Z" stroke="currentColor" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
-      <path d="M36 22L26 36H38L28 50" stroke="currentColor" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M8 24L32 8L56 24V52C56 54.2091 54.2091 56 52 56H12C9.79086 56 8 54.2091 8 52V24Z" stroke="currentColor" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round"/>
+      <path d="M36 22L26 36H38L28 50" stroke="currentColor" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round"/>
     </svg>
   </div>
 );
 
 export const LoginPage = () => {
   const { t } = useTranslation();
-  const { login, register } = useAuth();
+  
+  // Incluimos la función del contexto aquí (asegúrate de que exista en tu AuthContext)
+  const { login, register, forgotPassword } = useAuth();
+
+  // Form State
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [isRegistering, setIsRegistering] = useState(false);
@@ -25,35 +32,33 @@ export const LoginPage = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-
-    setFormError('');
-
+    
     if (isRegistering) {
-      // Validate name: no numbers or special characters (allow accents and spaces)
       const nameTrim = name.trim();
-      const nameValid = /^[A-Za-zÀ-ÿ\s]+$/.test(nameTrim);
-      if (!nameValid) {
-        setFormError('El nombre no puede contener números ni caracteres especiales');
+
+      // 1. Validate Name
+      if (!NAME_REGEX.test(nameTrim)) {
+        setFormError(t('El nombre no puede contener números ni caracteres especiales'));
         return;
       }
 
-      // Validate password match
+      // 2. Validate Password Match
       if (password !== confirmPassword) {
-        setFormError('Las contraseñas no coinciden');
+        setFormError(t('Las contraseñas no coinciden'));
         return;
       }
 
-      // Validate password strength (at least 8 chars, number and special char)
+      // 3. Validate Password Strength
       if (String(password).length < 8) {
-        setFormError('La contraseña debe tener al menos 8 caracteres');
+        setFormError(t('La contraseña debe tener al menos 8 caracteres'));
         return;
       }
       if (!/\d/.test(password)) {
-        setFormError('La contraseña debe incluir al menos un número');
+        setFormError(t('La contraseña debe incluir al menos un número'));
         return;
       }
       if (!/[^A-Za-z0-9]/.test(password)) {
-        setFormError('La contraseña debe incluir al menos un carácter especial');
+        setFormError(t('La contraseña debe incluir al menos un carácter especial'));
         return;
       }
 
@@ -63,10 +68,34 @@ export const LoginPage = () => {
     }
   };
 
+  // Función corregida conectada a la lógica real de tu AuthContext
+  const handleForgotPassword = async () => {
+    if (!email) {
+      setFormError(t('Por favor, ingresa tu correo electrónico primero para poder recuperarla.'));
+      return;
+    }
+
+    try {
+      setFormError(''); // Limpiamos errores anteriores
+      
+      if (forgotPassword) {
+        await forgotPassword(email);
+        alert(t('Se ha enviado un correo para restablecer tu contraseña. Revisa tu bandeja de entrada.'));
+      } else {
+        setFormError(t('La función de recuperación no está configurada en el AuthContext.'));
+      }
+    } catch (error) {
+      setFormError(t('No se pudo enviar el correo de recuperación. Verifica los datos.'));
+      console.error(error);
+    }
+  };
+
   return (
-    <div className="min-h-screen bg-[radial-gradient(circle,_rgba(24,102,193,0.12),_transparent_25%),radial-gradient(circle_at_top_right,_rgba(135,206,235,0.08),_transparent_18%)] dark:bg-[#05060a] flex items-center justify-center p-4">
+    <div className="min-h-screen bg-[radial-gradient(circle,_rgba(24,102,193,0.12),_transparent_25%)] flex items-center justify-center">
       <div className="w-full max-w-md">
-        <div className="bg-white/95 dark:bg-[#111111] border border-[#e5e5e5] dark:border-[#111827] p-8 rounded-[32px] shadow-2xl shadow-slate-900/10">
+        <div className="bg-white/95 dark:bg-[#111111] border border-[#e5e5e5] dark:border-[#111827] p-8 rounded-[32px] shadow-sm">
+          
+          {/* Header & Logo */}
           <div className="mb-8 text-center">
             <div className="flex items-center justify-center gap-4">
               <AuthLogo />
@@ -74,6 +103,7 @@ export const LoginPage = () => {
             </div>
           </div>
 
+          {/* Form */}
           <form onSubmit={handleSubmit} className="space-y-4">
             {isRegistering && (
               <Input
@@ -82,14 +112,26 @@ export const LoginPage = () => {
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 required
-                validate={(v) => (/^[A-Za-zÀ-ÿ\s]+$/.test(String(v || '').trim()) ? '' : 'El nombre no puede contener números ni caracteres especiales')}
+                validate={(v) => NAME_REGEX.test(String(v || '').trim()) ? '' : t('El nombre no puede contener números ni caracteres especiales')}
                 validateOn="change"
               />
             )}
 
-            <Input label={t('auth.email')} type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
+            <Input
+              label={t('auth.email')}
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              required
+            />
 
-            <Input label={t('auth.password')} type="password" value={password} onChange={(e) => setPassword(e.target.value)} required />
+            <Input
+              label={t('auth.password')}
+              type="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              required
+            />
 
             {isRegistering && (
               <Input
@@ -98,42 +140,62 @@ export const LoginPage = () => {
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 required
-                validate={(v) => (String(v) === String(password) ? '' : 'Las contraseñas no coinciden')}
+                validate={(v) => String(v) === String(password) ? '' : t('Las contraseñas no coinciden')}
                 validateOn="change"
               />
             )}
 
-            {formError && <div className="text-sm text-[#dc2626]">{formError}</div>}
+            {formError && (
+              <p className="text-red-500 text-sm font-medium">{formError}</p>
+            )}
 
-            <Button type="submit" variant="primary" className="w-full">
-              {isRegistering ? t('auth.register') : t('auth.login')}
+            {/* Botón Principal (Iniciar Sesión / Registrarse) */}
+            <Button type="submit" className="w-full bg-[#1866C1] text-white rounded-full py-3 font-medium hover:bg-[#14529d] transition-colors">
+              {isRegistering ? t('auth.register') : t('auth.login', 'Iniciar Sesión')}
             </Button>
 
+            {/* Recuperar Contraseña centrado abajo del botón azul (Solo en Login) */}
+            {!isRegistering && (
+              <div className="text-center py-1">
+                <button
+                  type="button"
+                  className="text-black dark:text-white hover:underline font-medium text-sm"
+                  onClick={handleForgotPassword}
+                >
+                  {t('auth.forgotPassword', '¿Olvidaste tu contraseña?')}
+                </button>
+              </div>
+            )}
+
+            {/* Alternar entre Login y Registro */}
+            <div className="text-center text-sm text-gray-500">
+              <button
+                type="button"
+                className="text-[#1866C1] hover:underline font-medium"
+                onClick={() => {
+                  setIsRegistering(!isRegistering);
+                  setFormError('');
+                }}
+              >
+                {isRegistering ? t('auth.hasAccount', '¿Ya tienes cuenta? Inicia sesión') : t('auth.noAccount', '¿No tienes cuenta? Regístrate')}
+              </button>
+            </div>
+
+            {/* Botón de Google */}
             <button
               type="button"
-              className="inline-flex w-full items-center justify-center gap-3 rounded-full border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-900 shadow-sm transition hover:bg-slate-50 dark:border-slate-800 dark:bg-[#111827] dark:text-slate-100 dark:hover:bg-[#181c28]"
+              className="inline-flex w-full items-center justify-center gap-3 rounded-full border border-gray-200 bg-white px-4 py-3 text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-50 transition-colors"
             >
               <svg viewBox="0 0 24 24" className="h-5 w-5" xmlns="http://www.w3.org/2000/svg">
-                <path fill="#4285F4" d="M23.64 12.205c0-.78-.07-1.53-.2-2.255H12v4.27h6.34c-.275 1.5-1.05 2.775-2.24 3.63v3.02h3.62c2.12-1.96 3.34-4.85 3.34-8.66z" />
-                <path fill="#34A853" d="M12 24c2.96 0 5.44-.98 7.25-2.64l-3.62-3.02c-1 .68-2.27 1.08-3.63 1.08-2.79 0-5.16-1.88-6-4.42H2.3v2.77C4.13 21.97 7.76 24 12 24z" />
-                <path fill="#FBBC05" d="M6 14.99c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V8.04H2.3A11.98 11.98 0 0 0 0 12.9c0 1.95.47 3.8 1.3 5.46l3.7-2.37z" />
-                <path fill="#EA4335" d="M12 4.79c1.61 0 3.05.55 4.18 1.64l3.14-3.14C17.44 1.58 14.96.5 12 .5 7.76.5 4.13 2.53 2.3 5.6l3.7 2.77C6.84 6.88 9.21 4.79 12 4.79z" />
+                <path fill="#4285F4" d="M23.64 12.205c0-.78-.07-1.53-.2-2.255H12v4.27h6.511a5.57 5.57 0 0 1-2.42 3.655v3.037h3.911c2.285-2.105 3.64-5.2 3.64-8.707z"/>
+                <path fill="#34A853" d="M12 24c3.24 0 5.96-1.08 7.95-2.915l-3.911-3.037c-1.08.72-2.475 1.15-4.039 1.15-3.11 0-5.74-2.11-6.68-4.96H1.38v3.13C3.36 21.3 7.37 24 12 24z"/>
+                <path fill="#FBBC05" d="M5.32 14.248a7.16 7.16 0 0 1 0-4.496V6.62H1.38a11.94 11.94 0 0 0 0 10.758l3.94-3.13z"/>
+                <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.96 1.19 15.24 0 12 0 7.37 0 3.36 2.7 1.38 6.62l3.94 3.13c.94-2.85 3.57-4.96 6.68-4.96z"/>
               </svg>
-              {isRegistering ? 'Registrarse con Google' : 'Iniciar sesión con Google'}
+              <span>{t('Continue with Google')}</span>
             </button>
           </form>
 
-          <div className="mt-6 text-center">
-            <button type="button" onClick={() => setIsRegistering(!isRegistering)} className="text-sm text-[#1866C1] hover:underline">
-              {isRegistering ? '¿Ya tienes cuenta? Inicia sesión' : '¿No tienes cuenta? Regístrate'}
-            </button>
-          </div>
-
-          {!isRegistering && (
-            <div className="mt-4 text-center">
-              <button type="button" className="text-sm text-[#666666] dark:text-[#a3a3a3] hover:underline">{t('auth.forgotPassword')}</button>
-            </div>
-          )}
         </div>
       </div>
     </div>

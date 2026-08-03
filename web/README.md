@@ -25,7 +25,7 @@ Archivos que toqué/creé (conversión .ts/.tsx → .js/.jsx):
 - `src/components/layout/Navbar.jsx`
 - `src/components/layout/OfflineBanner.jsx`
 - `src/app/components/Layout.jsx`
-- `src/app/layouts/DashboardLayout.jsx`
+- `src/app/layouts/Layout.jsx`
 - `src/app/pages/Dashboard.jsx`
 - `src/app/pages/Devices.jsx`
 - `src/app/pages/Consumption.jsx`

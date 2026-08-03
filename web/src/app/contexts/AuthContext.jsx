@@ -56,11 +56,23 @@ export const AuthProvider = ({ children }) => {
   };
 
   const verify2FA = async (code) => {
-    return code === '123456';
+    return code === '12456';
   };
 
   const enable2FA = async () => {
-    return 'JBSWY3DPEHPK3PXP';
+    // Lógica para activar 2FA
+  };
+
+  // NUEVA FUNCIÓN: Recuperación de contraseña integrada
+  const forgotPassword = async (email) => {
+    // Simulamos una llamada asíncrona a un backend (espera de 1 segundo)
+    await new Promise((resolve) => setTimeout(resolve, 1000));
+    
+    // Aquí puedes meter la petición real en el futuro, por ejemplo:
+    // await axios.post('/api/auth/forgot-password', { email });
+    
+    console.log(`Correo de recuperación enviado exitosamente a: ${email}`);
+    return true;
   };
 
   return (
@@ -74,6 +86,7 @@ export const AuthProvider = ({ children }) => {
         logout,
         verify2FA,
         enable2FA,
+        forgotPassword, // La exponemos en el proveedor para que LoginPage la use
       }}
     >
       {children}
