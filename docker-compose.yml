@@ -1,0 +1,67 @@
+version: '3.8'
+
+services:
+  # 1. Base de datos PostgreSQL
+  postgres_db:
+    image: postgres:15-alpine
+    container_name: smarthome_db
+    restart: always
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgrespassword
+      POSTGRES_DB: smarthome_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - smarthome_network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d smarthome_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  # 2. Backend (NestJS)
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: smarthome_backend
+    restart: always
+    ports:
+      - "3000:3000"
+    environment:
+      DATABASE_URL: "postgresql://postgres:postgrespassword@postgres_db:5432/smarthome_db?schema=public"
+      PORT: 3000
+      NODE_ENV: production
+    depends_on:
+      postgres_db:
+        condition: service_healthy
+    networks:
+      - smarthome_network
+
+  # 3. Frontend (React)
+  frontend:
+    build:
+      context: ./web
+      dockerfile: Dockerfile
+    container_name: smarthome_frontend
+    restart: always
+    ports:
+      - "80:80"
+    environment:
+      VITE_API_URL: "http://localhost:3000"
+    depends_on:
+      - backend
+    networks:
+      - smarthome_network
+
+networks:
+  smarthome_network:
+    driver: bridge
+
+volumes:
+  postgres_data:
+    driver: local
+    
