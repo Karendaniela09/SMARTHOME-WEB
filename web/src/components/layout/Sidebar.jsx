@@ -33,7 +33,7 @@ export const Sidebar = () => {
 
   return (
     <aside
-      className={`bg-white border-r min-h-screen p-4 transition-all duration-300 flex flex-col justify-between ${
+      className={`bg-white dark:bg-[#151824] border-r border-gray-200 dark:border-gray-800/50 min-h-screen p-4 transition-all duration-300 flex flex-col justify-between ${
         isCollapsed ? "w-20" : "w-64"
       }`}
     >
@@ -44,7 +44,7 @@ export const Sidebar = () => {
           <button
             type="button"
             onClick={() => setIsCollapsed(!isCollapsed)}
-            className="p-2 rounded hover:bg-gray-100"
+            className="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 text-gray-700 dark:text-gray-300 transition-colors"
             title={isCollapsed ? "Expandir menú" : "Colapsar menú"}
           >
             <svg
@@ -60,7 +60,7 @@ export const Sidebar = () => {
           </button>
 
           {!isCollapsed && (
-            <h2 className="text-xl font-extrabold text-indigo-600 select-none">
+            <h2 className="text-xl font-extrabold text-[#4c3ff7] dark:text-indigo-400 select-none">
               SmartHome
             </h2>
           )}
@@ -72,7 +72,7 @@ export const Sidebar = () => {
             <Link
               key={opcion.ruta}
               to={opcion.ruta}
-              className={`flex items-center p-3 rounded-xl hover:bg-gray-50 text-gray-600 hover:text-indigo-600 transition-colors ${
+              className={`flex items-center p-3 rounded-xl group relative hover:bg-gray-50 dark:hover:bg-gray-800/50 text-gray-600 dark:text-gray-400 hover:text-[#4c3ff7] dark:hover:text-indigo-400 transition-colors ${
                 isCollapsed ? "justify-center" : ""
               }`}
             >
@@ -87,7 +87,7 @@ export const Sidebar = () => {
 
               {/* Tooltip flotante si está colapsado */}
               {isCollapsed && (
-                <div className="absolute left-full ml-4 p-2 bg-gray-800 text-white text-xs rounded opacity-0 pointer-events-none transition-opacity duration-200 group-hover:opacity-100 whitespace-nowrap z-50">
+                <div className="absolute left-full ml-4 p-2 bg-gray-800 dark:bg-gray-700 text-white text-xs rounded-md opacity-0 pointer-events-none transition-opacity duration-200 group-hover:opacity-100 whitespace-nowrap z-50 shadow-lg">
                   {opcion.nombre}
                 </div>
               )}
@@ -97,20 +97,20 @@ export const Sidebar = () => {
       </div>
 
       {/* ==================== SECCIÓN INFERIOR: USUARIO Y SALIDA ==================== */}
-      <div className="border-t border-gray-100 pt-4 flex flex-col gap-4">
+      <div className="border-t border-gray-100 dark:border-gray-800/50 pt-4 flex flex-col gap-4">
         <div className={`flex items-center justify-between ${isCollapsed ? "flex-col gap-3" : ""}`}>
           
           {/* Info del Perfil */}
           <div className="flex items-center gap-3">
             {/* Avatar circular */}
-            <div className="w-9 h-9 rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center font-bold shrink-0">
+            <div className="w-9 h-9 rounded-full bg-indigo-100 dark:bg-indigo-900/40 text-[#4c3ff7] dark:text-indigo-300 flex items-center justify-center font-bold shrink-0">
               U
             </div>
 
             {!isCollapsed && (
               <div className="min-w-0 flex flex-col">
-                <span className="text-xs font-bold text-gray-800 truncate">Usuario Demo</span>
-                <span className="text-[10px] text-gray-400 truncate">user@smarthome.com</span>
+                <span className="text-xs font-bold text-gray-800 dark:text-gray-200 truncate">Usuario Demo</span>
+                <span className="text-[10px] text-gray-400 dark:text-gray-500 truncate">user@smarthome.com</span>
               </div>
             )}
           </div>
@@ -119,7 +119,7 @@ export const Sidebar = () => {
           <button
             type="button"
             onClick={handleLogout}
-            className="p-2.5 rounded-xl bg-red-50 hover:bg-red-100 text-red-500 transition-colors flex items-center justify-center relative group"
+            className="p-2.5 rounded-xl bg-red-50 dark:bg-red-500/10 hover:bg-red-100 dark:hover:bg-red-500/20 text-red-500 dark:text-red-400 transition-colors flex items-center justify-center relative group"
             title="Cerrar sesión"
           >
             <svg
@@ -135,7 +135,7 @@ export const Sidebar = () => {
 
             {/* Tooltip flotante en hover (cuando está colapsado) */}
             {isCollapsed && (
-              <div className="absolute left-full ml-4 p-2 bg-red-600 text-white text-xs rounded opacity-0 pointer-events-none transition-opacity duration-200 group-hover:opacity-100 whitespace-nowrap z-50">
+              <div className="absolute left-full ml-4 p-2 bg-red-600 text-white text-xs rounded-md opacity-0 pointer-events-none transition-opacity duration-200 group-hover:opacity-100 whitespace-nowrap z-50 shadow-lg">
                 Cerrar sesión
               </div>
             )}

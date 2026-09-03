@@ -1,8 +1,8 @@
 {
   "compilerOptions": {
-    "module": "nodenext",
+    "module": "commonjs",
     "moduleResolution": "nodenext",
-    "resolvePackageJsonExports": true,
+    "ignoreDeprecations": "5.0",
     "esModuleInterop": true,
     "isolatedModules": true,
     "declaration": true,
@@ -17,6 +17,6 @@
     "skipLibCheck": true,
     "strict": true,
     "strictPropertyInitialization": false,
-    "types": ["vitest/globals", "node"]
+    "types": ["node"]
   }
 }

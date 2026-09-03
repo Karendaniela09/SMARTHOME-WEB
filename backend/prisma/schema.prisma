@@ -1,0 +1,219 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ------------------------------------------------------
+// ENUMS (ROLES Y ESTADOS)
+// ------------------------------------------------------
+
+enum GlobalRole {
+  SYSTEM_ADMIN
+  USER
+}
+
+enum HomeRole {
+  OWNER
+  MEMBER
+  GUEST
+}
+
+enum MembershipStatus {
+  PENDING
+  ACTIVE
+  REVOKED
+  LEFT
+}
+
+enum NotificationStatus {
+  UNREAD
+  READ
+  DISMISSED
+}
+
+// ------------------------------------------------------
+// USUARIOS Y AUTENTICACIÓN
+// ------------------------------------------------------
+
+model User {
+  id                    String    @id @default(uuid())
+  email                 String    @unique
+  passwordHash          String    @map("password_hash")
+  firstName             String    @map("first_name")
+  lastName              String    @map("last_name")
+  globalRole            GlobalRole @default(USER) @map("global_role")
+  failedLoginAttempts   Int       @default(0) @map("failed_login_attempts")
+  lockedUntil           DateTime? @map("locked_until")
+  lastLoginAt           DateTime? @map("last_login_at")
+  deactivatedAt         DateTime? @map("deactivated_at")
+  createdAt             DateTime  @default(now()) @map("created_at")
+  updatedAt             DateTime  @updatedAt @map("updated_at")
+
+  memberships           HomeMember[]
+  passwordResetTokens   PasswordResetToken[]
+  invitedMemberships    HomeMember[] @relation("InvitedByRelation")
+
+  @@map("users")
+}
+
+model PasswordResetToken {
+  id        String   @id @default(uuid())
+  userId    String   @map("user_id")
+  tokenHash String   @map("token_hash")
+  expiresAt DateTime @map("expires_at")
+  usedAt    DateTime? @map("used_at")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("password_reset_tokens")
+}
+
+// ------------------------------------------------------
+// HOGARES, ZONAS Y MIEMBROS
+// ------------------------------------------------------
+
+model Home {
+  id            String    @id @default(uuid())
+  name          String
+  address       String?
+  deactivatedAt DateTime? @map("deactivated_at")
+  createdAt     DateTime  @default(now()) @map("created_at")
+  updatedAt     DateTime  @updatedAt @map("updated_at")
+
+  members       HomeMember[]
+  zones         Zone[]
+  tariffs       ElectricityTariff[]
+
+  @@map("homes")
+}
+
+model HomeMember {
+  id            String           @id @default(uuid())
+  homeId        String           @map("home_id")
+  userId        String           @map("user_id")
+  role          HomeRole         @default(MEMBER)
+  status        MembershipStatus @default(PENDING)
+  invitedById   String?          @map("invited_by_id")
+  invitedAt     DateTime         @default(now()) @map("invited_at")
+  acceptedAt    DateTime?        @map("accepted_at")
+  revokedAt     DateTime?        @map("revoked_at")
+
+  home          Home             @relation(fields: [homeId], references: [id], onDelete: Cascade)
+  user          User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  invitedBy     User?            @relation("InvitedByRelation", fields: [invitedById], references: [id])
+
+  @@unique([homeId, userId])
+  @@map("home_members")
+}
+
+model Zone {
+  id        String   @id @default(uuid())
+  homeId    String   @map("home_id")
+  name      String
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  home      Home     @relation(fields: [homeId], references: [id], onDelete: Cascade)
+  devices   Device[]
+
+  @@map("zones")
+}
+
+// ------------------------------------------------------
+// DISPOSITIVOS E IOT
+// ------------------------------------------------------
+
+model Device {
+  id            String    @id @default(uuid())
+  zoneId        String    @map("zone_id")
+  name          String
+  model         String    @default("Shelly 1PM Gen4")
+  macAddress    String?   @unique @map("mac_address")
+  isOnline      Boolean   @default(false) @map("is_online")
+  deactivatedAt DateTime? @map("deactivated_at")
+  createdAt     DateTime  @default(now()) @map("created_at")
+  updatedAt     DateTime  @updatedAt @map("updated_at")
+
+  zone          Zone      @relation(fields: [zoneId], references: [id], onDelete: Cascade)
+  telemetries   Telemetry[]
+  consumptions  Consumption[]
+
+  @@map("devices")
+}
+
+model Telemetry {
+  id          BigInt   @id @default(autoincrement())
+  deviceId    String   @map("device_id")
+  powerW      Float    @map("power_w")
+  voltage     Float?
+  current     Float?
+  frequency   Float?
+  temperature Float?
+  status      String?
+  readAt      DateTime @default(now()) @map("read_at")
+
+  device      Device   @relation(fields: [deviceId], references: [id], onDelete: Cascade)
+
+  @@index([deviceId, readAt])
+  @@map("telemetries")
+}
+
+model Consumption {
+  id             BigInt   @id @default(autoincrement())
+  deviceId       String   @map("device_id")
+  energyTotalKwh Float    @map("energy_total_kwh")
+  energyDeltaKwh Float    @map("energy_delta_kwh")
+  readAt         DateTime @default(now()) @map("read_at")
+
+  device         Device   @relation(fields: [deviceId], references: [id], onDelete: Cascade)
+
+  @@index([deviceId, readAt])
+  @@map("consumptions")
+}
+
+// ------------------------------------------------------
+// TARIFAS, AUDITORÍA Y NOTIFICACIONES
+// ------------------------------------------------------
+
+model ElectricityTariff {
+  id          String    @id @default(uuid())
+  homeId      String    @map("home_id")
+  pricePerKwh Float     @map("price_per_kwh")
+  currency    String    @default("COP")
+  validFrom   DateTime  @map("valid_from")
+  validTo     DateTime? @map("valid_to")
+  createdBy   String    @map("created_by")
+  createdAt   DateTime  @default(now()) @map("created_at")
+
+  home        Home      @relation(fields: [homeId], references: [id], onDelete: Cascade)
+
+  @@map("electricity_tariffs")
+}
+
+model AuditLog {
+  id        String   @id @default(uuid())
+  userId    String?  @map("user_id")
+  action    String
+  entity    String
+  entityId  String?  @map("entity_id")
+  details   String?
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@map("audit_logs")
+}
+
+model Notification {
+  id        String             @id @default(uuid())
+  userId    String             @map("user_id")
+  title     String
+  message   String
+  status    NotificationStatus @default(UNREAD)
+  createdAt DateTime           @default(now()) @map("created_at")
+
+  @@map("notifications")
+}
